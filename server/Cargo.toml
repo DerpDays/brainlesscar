@@ -21,9 +21,12 @@ re_log_encoding = { workspace = true }
 re_memory = { workspace = true }
 re_sdk = { workspace = true, features = ["data_loaders"] }
 re_tracing = { workspace = true }
+re_grpc_server = { workspace = true }
+re_smart_channel = { workspace = true }
 re_types = { workspace = true }
 
 ndarray = { workspace = true }
 v4l = { workspace = true }
-chrono = { workspace = true }  # FIXME: see workspace cargo.toml
-bayer = { workspace = true }
+bayer.workspace = true
+
+chrono = { workspace = true } # FIXME: see workspace cargo.toml

@@ -1,6 +1,7 @@
 mod command;
 mod frame;
-mod re_ws;
+mod re_grpc;
+// mod re_ws;
 
 use anyhow::{bail, Context, Result};
 use std::{
@@ -19,13 +20,13 @@ use tracing::info;
 use tracing_subscriber::{layer::SubscriberExt, util::SubscriberInitExt};
 
 use re_memory::MemoryLimit;
-use re_ws::RerunState;
+// use re_ws::RerunState;
 
 use frame::{CameraSettings, FrameCapture, LidarSettings};
 
 #[derive(Clone)]
 pub struct ServerState {
-    rerun: re_ws::RerunState,
+    // rerun: re_ws::RerunState,
 }
 
 #[tokio::main]
@@ -40,7 +41,7 @@ async fn main() -> Result<()> {
         .init();
 
     let server_state = ServerState {
-        rerun: RerunState::new(Handle::current(), MemoryLimit::from_fraction_of_total(0.25)),
+        // rerun: RerunState::new(Handle::current(), MemoryLimit::from_fraction_of_total(0.25)),
     };
 
     let app = Router::new()
@@ -70,31 +71,31 @@ async fn main() -> Result<()> {
         res = axum::serve(listener, app.into_make_service_with_connect_info::<SocketAddr>()) => {
             res.context("axum server has stopped")
         },
-        res = process_data(server_state, frame_capture) => {
-            res.context("process_data has stopped")
-        },
+        // res = process_data(server_state, frame_capture) => {
+        //     res.context("process_data has stopped")
+        // },
     }
 }
 
-async fn process_data(state: ServerState, mut frame_capture: FrameCapture) -> Result<()> {
-    tokio::task::spawn_blocking(move || {
-        let rec = state.rerun.recorder;
-
-        // send the default blueprint
-        let blueprint_path =
-            std::env::var("RERUN_BLUEPRINT_PATH").expect("failed to get blueprint path");
-        let blueprint_path = PathBuf::from(blueprint_path);
-        if !blueprint_path.exists() {
-            bail!("could not find blueprint at given path");
-        }
-        let (blueprint, activation_command) = re_ws::get_blueprint(&blueprint_path)?;
-        rec.send_blueprint(blueprint.clone(), activation_command.clone());
-
-        loop {
-            frame_capture.fetch_frame()?;
-            frame_capture.process_frame()?;
-            frame_capture.log(&rec)?;
-        }
-    })
-    .await?
-}
+// async fn process_data(state: ServerState, mut frame_capture: FrameCapture) -> Result<()> {
+// tokio::task::spawn_blocking(move || {
+//     let rec = state.rerun.recorder;
+//
+//     // send the default blueprint
+//     let blueprint_path =
+//         std::env::var("RERUN_BLUEPRINT_PATH").expect("failed to get blueprint path");
+//     let blueprint_path = PathBuf::from(blueprint_path);
+//     if !blueprint_path.exists() {
+//         bail!("could not find blueprint at given path");
+//     }
+//     let (blueprint, activation_command) = re_ws::get_blueprint(&blueprint_path)?;
+//     rec.send_blueprint(blueprint.clone(), activation_command.clone());
+//
+//     loop {
+//         frame_capture.fetch_frame()?;
+//         frame_capture.process_frame()?;
+//         frame_capture.log(&rec)?;
+//     }
+// })
+// .await?
+// }

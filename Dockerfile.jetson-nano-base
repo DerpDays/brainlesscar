@@ -1,0 +1,65 @@
+FROM arm64v8/ubuntu:bionic
+
+ENV LC_ALL C.UTF-8
+
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends \
+    gnupg \
+    sudo \
+    ca-certificates \
+    findutils \
+    gnupg \
+    dirmngr \
+    inetutils-ping \
+    netbase \
+    curl \
+    udev \
+    iproute2 \
+    wget \
+    git \
+    man
+
+# Enable jetson nano ubuntu ppa, and install the rest of the common dependencies.
+RUN echo "deb https://repo.download.nvidia.com/jetson/common r32.7 main" >>  /etc/apt/sources.list.d/nvidia.list \
+    && echo "deb https://repo.download.nvidia.com/jetson/t210 r32.7 main" >>  /etc/apt/sources.list.d/nvidia.list \
+    && apt-key adv --fetch-key http://repo.download.nvidia.com/jetson/jetson-ota-public.asc \
+    && mkdir -p /opt/nvidia/l4t-packages/ && touch /opt/nvidia/l4t-packages/.nv-l4t-disable-boot-fw-update-in-preinstall \
+    && rm -rf /var/lib/apt/lists/* \
+    && apt-get update \
+    && apt-get install -y --no-install-recommends \
+        openssh-client \
+        autoconf \
+        build-essential \
+        imagemagick \
+        libbz2-dev \
+        libcurl4-openssl-dev \
+        libevent-dev \
+        libffi-dev \
+        libglib2.0-dev \
+        libjpeg-dev \
+        libmagickcore-dev \
+        libmagickwand-dev \
+        libncurses-dev \
+        libpq-dev \
+        libreadline-dev \
+        libsqlite3-dev \
+        libssl-dev \
+        libxml2-dev \
+        libxslt-dev \
+        libyaml-dev \
+        zlib1g-dev \
+        less \
+        kmod \
+        net-tools \
+        ifupdown \
+        iputils-ping \
+        i2c-tools \
+        usbutils
+
+
+# Install rust compiler.
+RUN curl https://sh.rustup.rs -sSf | sh -s -- -y
+ENV PATH="/root/.cargo/bin:${PATH}"
+RUN rustup target add aarch64-unknown-linux-gnu
+
+
